@@ -1,13 +1,21 @@
 from flask import Flask, redirect, render_template
 import firebase_admin
-from firebase_admin import db
+from firebase_admin import credentials,db
 import os
+from dotenv import load_dotenv
+import json
 
-cred_obj = firebase_admin.credentials.Certificate('./ServiceAccountKey.json')
-default_app = firebase_admin.initialize_app(cred_obj,  {
-	'databaseURL': 'https://short-url-c6245-default-rtdb.firebaseio.com'
-	})
+# Load .env file
+load_dotenv()
 
+# Parse Firebase credentials from env
+cred_json = os.getenv("FIREBASE_CREDENTIALS")
+cred_dict = json.loads(cred_json)
+
+cred = credentials.Certificate(cred_dict)
+firebase_admin.initialize_app(cred, {
+    'databaseURL': os.getenv("FIREBASE_DB_URL")
+})
 app = Flask(__name__, static_folder='./build/static', template_folder="./build" )
 
 @app.route("/")
